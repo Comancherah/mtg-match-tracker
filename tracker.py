@@ -1,6 +1,8 @@
 import pandas as pd
 import tkinter as tk
 import json
+import re
+from difflib import get_close_matches
 from tkinter import ttk # 'ttk' is where im getting my drop down menu functionality from
 from tkinter import messagebox
 from tkinter import simpledialog
@@ -35,8 +37,8 @@ else:
 
 GUILD_THEMES = {
     "Orzhov Syndicate (Default)": {
-        "bg": "#1e1b24", "fg": "#f5f0e6", "btn_bg": "#4a148c",
-        "btn_fg": "#ffd700", "accent": "#c5a059", "guild_font": "Georgia",
+        "bg": "#000000", "fg": "#f5f0e6", "btn_bg": "#4a148c",
+        "btn_fg": "#ffffff", "accent": "#c5a059", "guild_font": "Georgia",
         "tagline": "Status: The Orzhov ledger awaits your entry."
     },
     "Azorius Senate": {
@@ -86,11 +88,16 @@ GUILD_THEMES = {
     }
 }
 
+# Cleaning up our Commander names to make comparing easier
+def _normalize_oppnent(name: str) -> str:
+    """Lowercase, strip whitespace, and remove non-alphanumeric characters for consistent comparison."""
+    cleaned = re.sub(r"[^\w\s]", "", name.lower())
+    return " ".join(cleaned.split())
 
 # 2. Collect the data from the user via a simple GUI
 root = tk.Tk()
 root.title("MTG Match Tracker")
-root.geometry("400x500") # basic layout for the GUI window
+root.geometry("450x580") # basic layout for the GUI window
 
 def resource_path(relative_path):
     if hasattr(sys, '_MEIPASS'):
@@ -492,7 +499,7 @@ def open_new_opponent_window():
 
     def save_new_opponent():
         new_opponent_name = new_opponent_entry.get().strip()
-        existing_lower = [opp.lower() for opp in opponent_list[:-1]]
+        saved_opponents = opponent_list[:-1]  # Exclude the "[Add New Opponent...]" option
 
         if not new_opponent_name:
             status_lbl.config(
@@ -500,26 +507,56 @@ def open_new_opponent_window():
                 fg="#b30000",
                 font=("arial", 9, "bold")
             )
-        elif new_opponent_name.lower() in existing_lower:
-            match_index = existing_lower.index(new_opponent_name.lower())
-            opponent_dropdown.set(opponent_list[match_index])
+            new_opponent_window.destroy()
+            return
+
+        # Exact or punctuation-normalized match check
+        norm_map = {_normalize_oppnent(opp): opp for opp in saved_opponents}
+        typed_norm_name = _normalize_oppnent(new_opponent_name)
+
+        if typed_norm_name in norm_map:
+            suggested_name = norm_map[typed_norm_name]
+            opponent_dropdown.set(suggested_name)
             status_lbl.config(
-                text=f"'{opponent_list[match_index]}' is already on the docket—selected it for you!",
-                fg="#b30000",
+                text=f"Using previously logged opponent '{suggested_name}'.",
+                fg="#2e7d32",
                 font=("arial", 9, "bold")
             )
-        else:
+            new_opponent_window.destroy()
+            return
+
+        # Is it close? dont  double entries
+        close_matches = get_close_matches(new_opponent_name, saved_opponents, n=1, cutoff=0.8)
+        if close_matches:
+            suggested_name = norm_map[_normalize_oppnent(close_matches[0])]
+            use_suggestion = messagebox.askyesno(
+                "Azorius Duplicate Check",
+                f"'{new_opponent_name}' Is previously logged as '{suggested_name}'.\n\n"
+                f"    Do you want to use the '{suggested_name}' instead?",
+                parent=new_opponent_window
+            )
+            if use_suggestion:
+                opponent_dropdown.set(suggested_name)
+                status_lbl.config(
+                    text=f"Using previously logged opponent '{suggested_name}'.",
+                    fg="#2e7d32",
+                    font=("arial", 9, "bold")
+                )
+                new_opponent_window.destroy()
+                return
+
+            # If the user chooses not to use the suggestion, we proceed to add the new opponent name.
             opponent_list.insert(-1, new_opponent_name)
             opponent_list[:-1] = sorted(opponent_list[:-1], key=str.lower)
             opponent_dropdown['values'] = opponent_list
             opponent_dropdown.set(new_opponent_name)
             status_lbl.config(
-                text=f"New Opponent '{new_opponent_name}' added! Ready to log match.",
+                text=f"New Opponent '{new_opponent_name}' added! Ready to log results.",
                 fg="#2e7d32",
                 font=("arial", 9, "bold")
             )
+            new_opponent_window.destroy()
 
-        new_opponent_window.destroy()
 
 
     save_opponent_btn = ttk.Button(new_opponent_window, text="Save Opponent", command=save_new_opponent)
@@ -639,8 +676,7 @@ def submit_match():
         font=("arial", 9, "bold")
     )
 
-    # Clear match specific entries
-    # Clear match specific entries
+# Clear match specific entries
     if format_dropdown.get() not in NON_COMMANDER_FORMATS:
         opponent_dropdown.set('')
     mana_dropdown.set('')
@@ -707,7 +743,7 @@ submit_btn = tk.Button(
     fg="white", 
     font=("arial", 12, "bold")
 )
-submit_btn.grid(row=8, column=0, columnspan=2, pady=20, sticky='nsew')
+submit_btn.grid(row=8, column=0, columnspan=2, padx=10,pady=20, sticky='nsew')
 
 # Pull last match from Arena (providing everything works....)
 import_btn = tk.Button(
@@ -729,7 +765,7 @@ stats_btn = tk.Button(
     fg="white", 
     font=("arial", 12, "bold")
 )
-stats_btn.grid(row=10, column=0, columnspan=2, pady=10, sticky='nsew')
+stats_btn.grid(row=10, column=0, columnspan=2, padx=10, pady=10, sticky='nsew')
 
 # Row 7: Season Reset / Purge Button
 purge_btn = tk.Button(
