@@ -545,17 +545,17 @@ def open_new_opponent_window():
                 new_opponent_window.destroy()
                 return
 
-            # If the user chooses not to use the suggestion, we proceed to add the new opponent name.
-            opponent_list.insert(-1, new_opponent_name)
-            opponent_list[:-1] = sorted(opponent_list[:-1], key=str.lower)
-            opponent_dropdown['values'] = opponent_list
-            opponent_dropdown.set(new_opponent_name)
-            status_lbl.config(
-                text=f"New Opponent '{new_opponent_name}' added! Ready to log results.",
-                fg="#2e7d32",
-                font=("arial", 9, "bold")
-            )
-            new_opponent_window.destroy()
+        # If the user chooses not to use the suggestion, we proceed to add the new opponent name.
+        opponent_list.insert(-1, new_opponent_name)
+        opponent_list[:-1] = sorted(opponent_list[:-1], key=str.lower)
+        opponent_dropdown['values'] = opponent_list
+        opponent_dropdown.set(new_opponent_name)
+        status_lbl.config(
+            text=f"New Opponent '{new_opponent_name}' added! Ready to log results.",
+            fg="#2e7d32",
+            font=("arial", 9, "bold")
+        )
+        new_opponent_window.destroy()
 
 
 
