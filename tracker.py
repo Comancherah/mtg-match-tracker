@@ -136,7 +136,7 @@ NON_COMMANDER_FORMATS = ("Standard", "Alchemy", "Pauper", "Legacy", "Historic", 
 deck_list = combined_deck_list + ["[ Add New Deck... ]"]  # Ensure the "Add New Deck..." option is always present
 opponent_list = combined_opponent_list + ["[Add New Opponent...]"]  # Ensure the "Add New Opponent..." option is always present
 
-Formats = ['Brawl', 'Standard Brawl', 'Commander', 'Standard', 'Modern', 'Pauper', 'Legacy', 'Timeless', 'Alchemy']
+Formats = ['Brawl', 'Standard Brawl', 'Ranked Brawl', 'Standard', 'Modern', 'Pauper', 'Legacy', 'Timeless', 'Alchemy']
 result_options = ['Win', 'Loss']
 mana_options = list(range(0, 50))  # Assuming a max of 50 lands on the field should never be this high.... but yea
 turns_options = list(range(0, 100)) # If you playing a 100 round match of MTG.....
