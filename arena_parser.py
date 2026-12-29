@@ -13,7 +13,7 @@ QUEUE_MAP = {
     "Play": "Standard",
     "Ladder": "Standard",
     "Play_Brawl": "Brawl",
-    "Brawl_Ladder": "Brawl",
+    "Brawl_Ladder": "Ranked Brawl",
     "Alchemy_Play": "Alchemy",
     "Alchemy_Ladder": "Alchemy",
     "Historic_Play": "Historic",
